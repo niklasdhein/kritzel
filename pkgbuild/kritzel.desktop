@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Kritzel
+Name[de]=Kritzel
+Comment=Write with the pen, and it is typed into the focused text field
+Comment[de]=Mit dem Stift schreiben, der Text landet im aktiven Eingabefeld
+Exec=kritzel
+Icon=kritzel
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=handwriting;pen;stylus;tablet;keyboard;Handschrift;Stift;
+StartupWMClass=kritzel

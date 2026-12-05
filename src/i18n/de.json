@@ -1,0 +1,16 @@
+{
+  "Write here": "Hier schreiben",
+  "Typed: %1": "Eingefügt: %1",
+  "Backspace": "Rücktaste",
+  "Undo last word": "Letztes Wort zurücknehmen",
+  "Space": "Leerzeichen",
+  "Enter": "Eingabe",
+  "Insert now": "Jetzt einfügen",
+  "Close": "Schließen",
+  "The model's alphabet is missing.": "Das Alphabet des Modells fehlt.",
+  "Handwriting model not found at %1.": "Handschriftmodell nicht gefunden: %1",
+  "Could not load the handwriting model: %1": "Handschriftmodell konnte nicht geladen werden: %1",
+  "wtype is not installed, so text cannot be typed.": "wtype ist nicht installiert, daher kann kein Text getippt werden.",
+  "Could not start %1.": "%1 konnte nicht gestartet werden.",
+  "Typing failed.": "Tippen fehlgeschlagen."
+}

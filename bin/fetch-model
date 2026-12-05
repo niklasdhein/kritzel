@@ -1,0 +1,14 @@
+#!/bin/sh
+# Downloads the DE-HTR v2 handwriting model for running from the build tree.
+# The package installs its own copy to /usr/share/kritzel.
+set -eu
+
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kritzel"
+URL="https://huggingface.co/naeyn/de-htr-web-v2/resolve/main/model.onnx"
+SHA="b576a0a1281b9be46b2574028b75575e041b7d7cb650f063886e733467cc1499"
+
+mkdir -p "$DIR"
+curl -fL --progress-bar -o "$DIR/model.onnx.part" "$URL"
+echo "$SHA  $DIR/model.onnx.part" | sha256sum -c --quiet
+mv "$DIR/model.onnx.part" "$DIR/model.onnx"
+echo "Model saved to $DIR/model.onnx"
