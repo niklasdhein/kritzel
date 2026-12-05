@@ -18,7 +18,7 @@ single key binding:
 
 ```ini
 # ~/.config/hypr/bindings.conf
-bindd = SUPER ALT, K, Handwriting, exec, kritzel
+bindd = SUPER ALT, W, Handwriting, exec, kritzel
 ```
 
 The strip never takes keyboard focus, so you keep typing into the field you
