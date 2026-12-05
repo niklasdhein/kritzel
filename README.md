@@ -21,6 +21,22 @@ single key binding:
 bindd = SUPER ALT, W, Handwriting, exec, kritzel
 ```
 
+### With the pen's side button
+
+`kritzel pen` waits for the pen's lower side button and opens or closes the
+strip with it (`--upper` for the upper button). Start it with the session:
+
+```ini
+# ~/.config/hypr/autostart.conf
+exec-once = kritzel pen
+```
+
+It reads only the pen's input device. The package installs a udev rule
+(`70-kritzel-pen.rules`) that lets the logged-in user open pens and graphics
+tablets, and nothing else: no need for the `input` group, which would expose
+the keyboard too. The button still reaches the app under the pen as well, so
+press it over the strip or an empty spot.
+
 The strip never takes keyboard focus, so you keep typing into the field you
 were in. It is driven by pen or touch:
 

@@ -6,6 +6,7 @@ arch=('x86_64' 'aarch64')
 license=('MIT' 'Apache-2.0')
 depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'layer-shell-qt' 'onnxruntime-cpu' 'wtype')
 makedepends=('gcc' 'make')
+install=kritzel.install
 # The DE-HTR v2 handwriting model (Apache-2.0), 10 MB, int8.
 source=('model.onnx::https://huggingface.co/naeyn/de-htr-web-v2/resolve/main/model.onnx')
 sha256sums=('b576a0a1281b9be46b2574028b75575e041b7d7cb650f063886e733467cc1499')
@@ -20,6 +21,7 @@ package() {
   install -Dm755 build/kritzel "$pkgdir/usr/bin/kritzel"
   install -Dm644 "$srcdir/model.onnx" "$pkgdir/usr/share/kritzel/model.onnx"
   install -Dm644 third_party/de-htr/NOTICE-training-data.md "$pkgdir/usr/share/licenses/$pkgname/MODEL-NOTICE.md"
+  install -Dm644 "$startdir/70-kritzel-pen.rules" "$pkgdir/usr/lib/udev/rules.d/70-kritzel-pen.rules"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$startdir/kritzel.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kritzel.svg"
   install -Dm644 "$startdir/kritzel.desktop" "$pkgdir/usr/share/applications/kritzel.desktop"

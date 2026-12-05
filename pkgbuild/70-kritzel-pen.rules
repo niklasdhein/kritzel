@@ -1,0 +1,5 @@
+# Lets the logged-in user read pens and graphics tablets, and nothing else, so
+# `kritzel pen` can open the writing strip from the pen's side button. Keyboards
+# and mice stay unreadable, unlike with membership in the input group.
+# Numbered below 73-seat-late.rules, which turns uaccess into an ACL.
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TABLET}=="1", TAG+="uaccess"

@@ -1,0 +1,8 @@
+post_install() {
+  udevadm control --reload-rules
+  udevadm trigger --subsystem-match=input --property-match=ID_INPUT_TABLET=1
+}
+
+post_upgrade() {
+  post_install
+}

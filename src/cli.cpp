@@ -9,7 +9,10 @@
 #include <QTextStream>
 
 #include "ink.h"
+#include "penwatch.h"
 #include "recognizer.h"
+
+#include <linux/input.h>
 
 static QByteArray modelConfig() {
     QFile file(":/model/config.json");
@@ -27,9 +30,17 @@ int runCommand(int argc, char *argv[]) {
     if (command == "-h" || command == "--help" || command == "help") {
         out << "Usage:\n"
                "  kritzel                     open the writing strip, or close it if it is open\n"
+               "  kritzel pen [--upper]       open and close the strip with the pen's side button\n"
+               "                              (--upper: use the upper button instead of the lower)\n"
                "  kritzel recognize <image>   read one line of handwriting from an image\n"
                "      --json                  print {\"text\": ...} instead of plain text\n";
         return 0;
+    }
+    if (command == "pen") {
+        QCoreApplication app(argc, argv);
+        const bool upper = app.arguments().contains("--upper");
+        PenWatch watch(upper ? BTN_STYLUS2 : BTN_STYLUS);
+        return app.exec();
     }
     if (command != "recognize") {
         err << "Unknown command: " << command << " (see kritzel --help)\n";

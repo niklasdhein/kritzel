@@ -4,39 +4,22 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QLocalServer>
-#include <QLocalSocket>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QUrl>
-#include <unistd.h>
 
 #include <window.h>
 
 #include "backend.h"
 #include "cli.h"
 #include "inkcanvas.h"
+#include "instance.h"
 #include "recognizer.h"
 #include "theme.h"
 #include "translator.h"
 #include "typer.h"
-
-static QString instanceName() {
-    return QStringLiteral("kritzel-%1").arg(getuid());
-}
-
-// kritzel is a toggle: run it again (from a key binding) and the open strip
-// closes. Returns true when another instance was told to close.
-static bool closeRunningInstance() {
-    QLocalSocket socket;
-    socket.connectToServer(instanceName());
-    if (!socket.waitForConnected(300))
-        return false;
-    socket.write("close\n");
-    socket.waitForBytesWritten(300);
-    return true;
-}
 
 static void placeAsLayer(QQuickWindow *window) {
     // The strip sits along the bottom edge like an on-screen keyboard, pushes

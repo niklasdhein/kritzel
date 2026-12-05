@@ -16,6 +16,8 @@ LIBS += -lLayerShellQtInterface
 HEADERS += \
     src/backend.h \
     src/cli.h \
+    src/instance.h \
+    src/penwatch.h \
     src/ink.h \
     src/inkcanvas.h \
     src/recognizer.h \
@@ -27,6 +29,7 @@ SOURCES += \
     src/main.cpp \
     src/backend.cpp \
     src/cli.cpp \
+    src/penwatch.cpp \
     src/ink.cpp \
     src/inkcanvas.cpp \
     src/recognizer.cpp \

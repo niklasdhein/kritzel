@@ -6,6 +6,7 @@
 
 #include "backend.h"
 #include "ink.h"
+#include "penwatch.h"
 #include "recognizer.h"
 #include "theme.h"
 #include "translator.h"
@@ -155,6 +156,30 @@ private slots:
         painter.drawText(QPoint(10, 62), "Hallo Welt");
         painter.end();
         QCOMPARE(recognizer.recognize(Ink::normalizeLine(image)), QString("Hallo Welt"));
+    }
+
+    void capabilityBitsAreReadFromTheRightWord()
+    {
+        // The pen on the machine this was written on: BTN_TOOL_PEN (320),
+        // BTN_TOOL_RUBBER, BTN_TOUCH, BTN_STYLUS (331), BTN_STYLUS2 (332).
+        const QString pen = "1c03 0 0 0 0 0";
+        QVERIFY(PenWatch::hasBit(pen, 320));
+        QVERIFY(PenWatch::hasBit(pen, 331));
+        QVERIFY(PenWatch::hasBit(pen, 332));
+        QVERIFY(!PenWatch::hasBit(pen, 333));
+        QVERIFY(!PenWatch::hasBit("400 0 0 0 0 0", 331));
+        QVERIFY(!PenWatch::hasBit("", 331));
+    }
+
+    void findsThePenAmongInputDevices()
+    {
+        QTemporaryDir dir;
+        QDir(dir.path()).mkpath("event3/device/capabilities");
+        QDir(dir.path()).mkpath("event8/device/capabilities");
+        write(dir.path() + "/event3/device/capabilities/key", "400 0 0 0 0 0\n");
+        write(dir.path() + "/event8/device/capabilities/key", "1c03 0 0 0 0 0\n");
+        QCOMPARE(PenWatch::findDevice(331, dir.path()), QString("/dev/input/event8"));
+        QVERIFY(PenWatch::findDevice(400, dir.path()).isEmpty());
     }
 
     void themeFallsBack()
