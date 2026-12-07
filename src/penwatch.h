@@ -6,7 +6,7 @@
 
 class QSocketNotifier;
 
-// Opens and closes the strip from the pen's side button. Runs as
+// Opens and closes the pad from the pen's side button. Runs as
 // `kritzel pen`, started once with the session, and reads only the pen's
 // evdev device, which the udev rule shipped with kritzel lets the logged-in
 // user open.

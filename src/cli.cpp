@@ -29,8 +29,8 @@ int runCommand(int argc, char *argv[]) {
     QTextStream out(stdout), err(stderr);
     if (command == "-h" || command == "--help" || command == "help") {
         out << "Usage:\n"
-               "  kritzel                     open the writing strip, or close it if it is open\n"
-               "  kritzel pen [--upper]       open and close the strip with the pen's side button\n"
+               "  kritzel                     open the writing pad, or close it if it is open\n"
+               "  kritzel pen [--upper]       open and close the pad with the pen's side button\n"
                "                              (--upper: use the upper button instead of the lower)\n"
                "  kritzel recognize <image>   read one line of handwriting from an image\n"
                "      --json                  print {\"text\": ...} instead of plain text\n";

@@ -4,7 +4,7 @@
 #include <QStringList>
 
 // Types into whatever window has keyboard focus, through wtype and Wayland's
-// virtual keyboard protocol. The writing strip itself never takes focus, so
+// virtual keyboard protocol. The writing pad itself never takes focus, so
 // that is the text field the user was in.
 class Typer : public QObject {
     Q_OBJECT
