@@ -93,6 +93,13 @@ bin/test
 bin/install       # build and install the package, as in Install
 ```
 
+## Credits
+
+The code, the packaging and this README were written by
+[Claude](https://claude.com/claude-code) (Claude Code, Anthropic), working
+with Niklas Dhein, who came up with the idea, tested it with a pen and
+decided what it should do.
+
 ## License
 
 MIT. The DE-HTR v2 model is Apache-2.0; its training-data attribution is in
