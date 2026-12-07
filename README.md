@@ -12,10 +12,33 @@ Recognition runs locally on the CPU with
 [DE-HTR v2](https://huggingface.co/naeyn/de-htr-web-v2), a 10 MB model for
 modern German handwriting (it reads English too). Nothing leaves the machine.
 
+## Install
+
+On Omarchy or any Arch-based system with a Wayland compositor that supports
+layer-shell (Hyprland, Sway, KDE …):
+
+```sh
+git clone https://github.com/niklasdhein/kritzel
+cd kritzel/pkgbuild
+makepkg -si
+```
+
+`makepkg` installs the dependencies, downloads the model, builds Kritzel and
+installs it as the package `kritzel`, with an entry in the app launcher. To
+update, `git pull` and run `makepkg -si` again; to remove it,
+`sudo pacman -R kritzel`.
+
 ## Use
 
 Run `kritzel` to open the pad, and run it again to close it, so it fits on a
 single key binding:
+
+```lua
+-- ~/.config/hypr/bindings.lua
+o.bind("SUPER + ALT + W", "Handwriting", "kritzel")
+```
+
+With a Hyprland config in the older `.conf` format:
 
 ```ini
 # ~/.config/hypr/bindings.conf
@@ -27,10 +50,13 @@ bindd = SUPER ALT, W, Handwriting, exec, kritzel
 `kritzel pen` waits for the pen's lower side button and opens or closes the
 pad with it (`--upper` for the upper button). Start it with the session:
 
-```ini
-# ~/.config/hypr/autostart.conf
-exec-once = kritzel pen
+```lua
+-- ~/.config/hypr/autostart.lua
+o.launch_on_start("kritzel pen")
 ```
+
+or, in the `.conf` format, `exec-once = kritzel pen` in
+`~/.config/hypr/autostart.conf`.
 
 It reads only the pen's input device. The package installs a udev rule
 (`70-kritzel-pen.rules`) that lets the logged-in user open pens and graphics
@@ -55,7 +81,7 @@ Write one line at a time: a word or a short phrase along the guide line.
 `kritzel recognize <image> [--json]` reads one line of handwriting from an
 image without opening a window.
 
-## Build
+## Develop
 
 Needs `qt6-base`, `qt6-declarative`, `qt6-wayland`, `layer-shell-qt`,
 `onnxruntime-cpu` and `wtype`.
@@ -64,7 +90,7 @@ Needs `qt6-base`, `qt6-declarative`, `qt6-wayland`, `layer-shell-qt`,
 bin/fetch-model   # model into ~/.local/share/kritzel for running from the build tree
 bin/build         # build/kritzel
 bin/test
-bin/install       # package with the model, into the app launcher
+bin/install       # build and install the package, as in Install
 ```
 
 ## License
