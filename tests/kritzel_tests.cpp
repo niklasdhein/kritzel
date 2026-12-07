@@ -216,7 +216,11 @@ private slots:
         QSettings(file, QSettings::IniFormat).setValue("pad/geometry", QRect(100, 100, 500, 250));
         QRect applied;
         Placement placement(file);
-        placement.setWindow(nullptr, [&](const QRect &geometry) { applied = geometry; });
+        QRect pad;
+        placement.setWindow(nullptr, [&](const QRect &geometry, const QRect &padRect) {
+            applied = geometry;
+            pad = padRect;
+        });
         placement.restore();
         const QRect start = placement.geometry();
         QCOMPARE(start, QRect(100, 100, 500, 250));
@@ -227,13 +231,42 @@ private slots:
         placement.beginMove(100, 10);
         placement.moveTo(80, 5);
         QCOMPARE(placement.geometry(), start.translated(-20, -5));
+        // Until the compositor shows the pad at its new place, pointer
+        // positions still refer to the old one: no double movement.
+        placement.moveTo(70, 5);
+        QCOMPARE(placement.geometry(), start.translated(-30, -5));
+        placement.presented();
         placement.moveTo(100, 10);
-        QCOMPARE(placement.geometry(), start.translated(-20, -5));
+        QCOMPARE(placement.geometry(), start.translated(-30, -5));
+        placement.presented();
+
+        // A finger is reported relative to where the pad was when it came
+        // down, for the whole drag, however far the pad has moved since.
+        const QRect beforeTouch = placement.geometry();
+        placement.setTouch(true);
+        placement.beginMove(100, 10);
+        placement.moveTo(90, 10);
+        placement.presented();
+        placement.moveTo(80, 10);
+        placement.presented();
+        QCOMPARE(placement.geometry(), beforeTouch.translated(-20, 0));
+        placement.setTouch(false);
 
         const QRect moved = placement.geometry();
         placement.beginResize(moved.width() - 10, moved.height() - 10);
         placement.resizeTo(moved.width() + 20, moved.height());
         QCOMPARE(placement.geometry(), QRect(moved.topLeft(), moved.size() + QSize(30, 10)));
+        QCOMPARE(applied, placement.geometry());
+
+        const QRect grown = placement.geometry();
+
+        // Made smaller, the pad shrinks inside a window that keeps its size,
+        // and only the pad takes input.
+        placement.resizeTo(moved.width() - 40, moved.height() - 30);
+        placement.endResize();
+        QCOMPARE(placement.geometry().size(), moved.size() + QSize(-30, -20));
+        QCOMPARE(applied, grown);
+        QCOMPARE(pad, QRect(QPoint(0, 0), placement.geometry().size()));
 
         placement.save();
         Placement again(file);

@@ -8,6 +8,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QRegion>
 #include <QUrl>
 
 #include <window.h>
@@ -37,6 +38,7 @@ static void placeAsLayer(QQuickWindow *window) {
 static void moveLayer(QQuickWindow *window, const QRect &geometry) {
     LayerShellQt::Window::get(window)->setMargins(QMargins(geometry.x(), geometry.y(), 0, 0));
     window->resize(geometry.size());
+    window->update(); // the new margins take effect with the next frame
 }
 
 int main(int argc, char *argv[]) {
@@ -88,12 +90,14 @@ int main(int argc, char *argv[]) {
     const bool layered = QGuiApplication::platformName().startsWith("wayland");
     if (layered)
         placeAsLayer(window);
-    placement.setWindow(window, [window, layered](const QRect &geometry) {
+    placement.setWindow(window, [window, layered](const QRect &geometry, const QRect &pad) {
         if (layered)
             moveLayer(window, geometry);
         else
             window->setGeometry(geometry);
+        window->setMask(pad.size() == geometry.size() ? QRegion() : QRegion(pad));
     });
+    QObject::connect(window, &QQuickWindow::frameSwapped, &placement, &Placement::presented);
     placement.restore();
     window->show();
 
