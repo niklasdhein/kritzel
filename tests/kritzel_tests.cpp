@@ -1,12 +1,14 @@
 #include <QDir>
 #include <QFile>
 #include <QPainter>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "backend.h"
 #include "ink.h"
 #include "penwatch.h"
+#include "placement.h"
 #include "recognizer.h"
 #include "theme.h"
 #include "translator.h"
@@ -196,6 +198,47 @@ private slots:
         Translator translator(dir.path() + "/language", ":/i18n");
         QCOMPARE(translator.language(), QString("de"));
         QCOMPARE(translator.translate("Main", "Write here"), QString("Hier schreiben"));
+    }
+
+    void padStaysOnTheScreen()
+    {
+        const QSize screen(1440, 960);
+        QCOMPARE(Placement::centered(QSize(900, 300), screen), QRect(270, 330, 900, 300));
+        QCOMPARE(Placement::fit(QRect(-50, 900, 900, 300), screen), QRect(0, 660, 900, 300));
+        QCOMPARE(Placement::fit(QRect(100, 100, 50, 50), screen), QRect(100, 100, 460, 200));
+        QCOMPARE(Placement::fit(QRect(0, 0, 3000, 3000), screen), QRect(0, 0, 1440, 960));
+    }
+
+    void padFollowsDragAndResize()
+    {
+        QTemporaryDir dir;
+        const QString file = dir.path() + "/kritzel.conf";
+        QSettings(file, QSettings::IniFormat).setValue("pad/geometry", QRect(100, 100, 500, 250));
+        QRect applied;
+        Placement placement(file);
+        placement.setWindow(nullptr, [&](const QRect &geometry) { applied = geometry; });
+        placement.restore();
+        const QRect start = placement.geometry();
+        QCOMPARE(start, QRect(100, 100, 500, 250));
+        QCOMPARE(applied, start);
+
+        // The pad moves under the pointer, so the pointer stays at the same
+        // window position while the pad follows it.
+        placement.beginMove(100, 10);
+        placement.moveTo(80, 5);
+        QCOMPARE(placement.geometry(), start.translated(-20, -5));
+        placement.moveTo(100, 10);
+        QCOMPARE(placement.geometry(), start.translated(-20, -5));
+
+        const QRect moved = placement.geometry();
+        placement.beginResize(moved.width() - 10, moved.height() - 10);
+        placement.resizeTo(moved.width() + 20, moved.height());
+        QCOMPARE(placement.geometry(), QRect(moved.topLeft(), moved.size() + QSize(30, 10)));
+
+        placement.save();
+        Placement again(file);
+        again.restore();
+        QCOMPARE(again.geometry(), placement.geometry());
     }
 
 private:

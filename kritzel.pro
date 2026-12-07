@@ -8,7 +8,7 @@ TEMPLATE = app
 INCLUDEPATH += /usr/include/onnxruntime
 LIBS += -lonnxruntime
 
-# The writing strip is a layer-shell surface, so it never takes keyboard focus
+# The writing pad is a layer-shell surface, so it never takes keyboard focus
 # away from the text field it types into.
 INCLUDEPATH += /usr/include/LayerShellQt
 LIBS += -lLayerShellQtInterface
@@ -18,6 +18,7 @@ HEADERS += \
     src/cli.h \
     src/instance.h \
     src/penwatch.h \
+    src/placement.h \
     src/ink.h \
     src/inkcanvas.h \
     src/recognizer.h \
@@ -30,6 +31,7 @@ SOURCES += \
     src/backend.cpp \
     src/cli.cpp \
     src/penwatch.cpp \
+    src/placement.cpp \
     src/ink.cpp \
     src/inkcanvas.cpp \
     src/recognizer.cpp \

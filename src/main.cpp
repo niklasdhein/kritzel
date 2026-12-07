@@ -16,22 +16,27 @@
 #include "cli.h"
 #include "inkcanvas.h"
 #include "instance.h"
+#include "placement.h"
 #include "recognizer.h"
 #include "theme.h"
 #include "translator.h"
 #include "typer.h"
 
 static void placeAsLayer(QQuickWindow *window) {
-    // The strip sits along the bottom edge like an on-screen keyboard, pushes
-    // windows up instead of covering them, and never takes keyboard focus, so
-    // wtype keeps typing into the window the user was in.
+    // The pad floats above the windows and never takes keyboard focus, so
+    // wtype keeps typing into the window the user was in. It is anchored to the
+    // top left corner of the screen, and its margins say where it is.
     auto *layer = LayerShellQt::Window::get(window);
     layer->setScope("kritzel");
     layer->setLayer(LayerShellQt::Window::LayerTop);
-    layer->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorBottom | LayerShellQt::Window::AnchorLeft |
-                                                    LayerShellQt::Window::AnchorRight));
+    layer->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorLeft));
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-    layer->setExclusiveZone(window->height());
+    layer->setExclusiveZone(0);
+}
+
+static void moveLayer(QQuickWindow *window, const QRect &geometry) {
+    LayerShellQt::Window::get(window)->setMargins(QMargins(geometry.x(), geometry.y(), 0, 0));
+    window->resize(geometry.size());
 }
 
 int main(int argc, char *argv[]) {
@@ -65,11 +70,14 @@ int main(int argc, char *argv[]) {
     Typer typer;
     Backend backend(&recognizer, &typer);
 
+    Placement placement;
+
     QQmlApplicationEngine engine;
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
+    engine.rootContext()->setContextProperty("placement", &placement);
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;
@@ -77,8 +85,16 @@ int main(int argc, char *argv[]) {
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     if (!window)
         return 1;
-    if (QGuiApplication::platformName().startsWith("wayland"))
+    const bool layered = QGuiApplication::platformName().startsWith("wayland");
+    if (layered)
         placeAsLayer(window);
+    placement.setWindow(window, [window, layered](const QRect &geometry) {
+        if (layered)
+            moveLayer(window, geometry);
+        else
+            window->setGeometry(geometry);
+    });
+    placement.restore();
     window->show();
 
     return app.exec();
